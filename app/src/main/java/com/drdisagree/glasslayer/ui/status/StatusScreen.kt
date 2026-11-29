@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.glasslayer.R
-import com.drdisagree.glasslayer.domain.model.ModReport
 import com.drdisagree.glasslayer.ui.components.GlassContainer
 import com.drdisagree.glasslayer.ui.components.GlassIconButton
 import com.drdisagree.glasslayer.ui.components.GlassScene
@@ -107,14 +106,7 @@ fun StatusScreen(viewModel: StatusViewModel, onBack: () -> Unit) {
         val report = state.report
         if (report != null && report.mods.isNotEmpty()) {
             item(key = "mods_label") { SectionLabel(stringResource(R.string.section_surfaces), Modifier.animateItem(), R.drawable.ic_section_surfaces) }
-            item(key = "mods") {
-                GlassContainer(CardShape, Modifier.fillMaxWidth().animateItem()) {
-                    report.mods.forEachIndexed { index, mod ->
-                        if (index > 0) RowDivider()
-                        SurfaceRow(mod)
-                    }
-                }
-            }
+            item(key = "mods") { SurfacesCard(report.mods, Modifier.animateItem()) }
         }
         if (report != null && report.errors.isNotEmpty()) {
             item(key = "errors_label") { SectionLabel(stringResource(R.string.section_errors), Modifier.animateItem(), R.drawable.ic_alert) }
@@ -344,36 +336,6 @@ private fun CheckRow(step: StatusStep, restarting: Boolean, onRestart: () -> Uni
                 onRestart,
                 spinning = restarting,
                 enabled = !restarting
-            )
-        }
-    }
-}
-
-@Composable
-private fun SurfaceRow(mod: ModReport) {
-    val tone = when {
-        mod.hooks == 0 -> StatusTone.ERROR
-        mod.broken -> StatusTone.WARNING
-        else -> StatusTone.OK
-    }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        StatusGlyph(tone, size = 18.dp)
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(modLabel(mod.name)?.let { stringResource(it) } ?: mod.name, style = MaterialTheme.typography.titleSmall, color = OnInk)
-            Text(
-                when (tone) {
-                    StatusTone.ERROR -> stringResource(R.string.mod_report_unsupported)
-                    StatusTone.WARNING -> stringResource(R.string.mod_report_paused)
-                    else -> pluralStringResource(R.plurals.mod_report_hooks, mod.hooks, mod.hooks)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = OnInkMuted
             )
         }
     }

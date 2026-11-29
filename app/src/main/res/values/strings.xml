@@ -264,11 +264,22 @@
     <string name="mod_report_doze">Doze tracking</string>
     <string name="mod_report_capture">Direct screen capture</string>
     <string name="mod_report_dim">Dialog dim tracking</string>
-    <string name="mod_report_unsupported">Not supported on this build</string>
     <string name="mod_report_paused">Paused after repeated errors</string>
-    <plurals name="mod_report_hooks">
-        <item quantity="one">%1$d hook active</item>
-        <item quantity="other">%1$d hooks active</item>
+    <string name="surfaces_active">%1$d of %2$d active</string>
+    <string name="surfaces_all_hooked">All hooks in place</string>
+    <string name="surfaces_row_unsupported">Not supported</string>
+    <string name="surfaces_row_paused">Paused</string>
+    <plurals name="surfaces_row_hooks">
+        <item quantity="one">%1$d hook</item>
+        <item quantity="other">%1$d hooks</item>
+    </plurals>
+    <plurals name="surfaces_unsupported">
+        <item quantity="one">%1$d not supported</item>
+        <item quantity="other">%1$d not supported</item>
+    </plurals>
+    <plurals name="surfaces_paused">
+        <item quantity="one">%1$d paused</item>
+        <item quantity="other">%1$d paused</item>
     </plurals>
     <string name="report_help_title">Something not working?</string>
     <string name="report_help_body">Save a report with logs and send it to the developer</string>
