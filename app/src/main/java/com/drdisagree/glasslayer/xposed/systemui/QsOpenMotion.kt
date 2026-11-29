@@ -106,7 +106,9 @@ object QsOpenMotion {
 
     private var stack: WeakReference<ViewGroup>? = null
     private var barState: WeakReference<Any>? = null
-    private var listenerAdded = false
+    private val managers = WeakHashMap<Any, Boolean>()
+    private var activeManager: WeakReference<Any>? = null
+    private var frameAt = 0L
     private val stackMatrices = WeakHashMap<View, Matrix>()
     private val movedViews = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private val mediaViews = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
@@ -139,6 +141,7 @@ object QsOpenMotion {
         }
         hooks += HookEnv.findClass(TRANSITION_LAYOUT).hookAllBefore("dispatchDraw") { chain ->
             (chain.thisObject as? View)?.let { mediaViews += it }
+            resync()
         }
         blocks.forEach { (className, name) ->
             hooks += HookEnv.findClass(className).hookAll(name) { chain ->
@@ -154,11 +157,15 @@ object QsOpenMotion {
     }
 
     private fun addListener(manager: Any?, listenerClass: Class<*>) {
-        if (listenerAdded || manager == null) return
-        listenerAdded = true
+        if (manager == null || managers.containsKey(manager)) return
+        managers[manager] = true
+        val source = WeakReference(manager)
         val listener = Proxy.newProxyInstance(listenerClass.classLoader, arrayOf(listenerClass)) { proxy, method, args ->
             when (method.name) {
-                ON_EXPANSION -> Guard.run(EXPANSION_TAG, Unit) { onExpansion(args?.firstOrNull()) }
+                ON_EXPANSION -> Guard.run(EXPANSION_TAG, Unit) {
+                    activeManager = source
+                    onExpansion(args?.firstOrNull())
+                }
                 "equals" -> proxy === args?.firstOrNull()
                 "hashCode" -> System.identityHashCode(proxy)
                 "toString" -> LISTENER_NAME
@@ -186,6 +193,7 @@ object QsOpenMotion {
 
     private fun start() {
         running = true
+        frameAt = SystemClock.uptimeMillis()
         settledAt = 0L
         lastFrameNanos = 0L
         record(SystemClock.uptimeMillis(), value)
@@ -207,6 +215,7 @@ object QsOpenMotion {
     private fun onFrame(nanos: Long) {
         if (!running) return
         val now = SystemClock.uptimeMillis()
+        frameAt = now
         val dt = if (lastFrameNanos == 0L) DEFAULT_FRAME_S else ((nanos - lastFrameNanos) / NANOS_PER_SECOND).coerceIn(0f, MAX_FRAME_S)
         lastFrameNanos = nanos
         step(dt)
@@ -331,7 +340,30 @@ object QsOpenMotion {
         args[index] = thenMethod?.invoke(layered, stock) ?: return
     }
 
+    private fun resync() {
+        if (!GlassConfig.qsMotionActive) return
+        val now = SystemClock.uptimeMillis()
+        if (running && now - frameAt > STALL_MS) {
+            running = false
+            Choreographer.getInstance().removeFrameCallback(frameCallback)
+        }
+        if (running) return
+        val manager = activeManager?.get() ?: return
+        val fraction = manager.field(FRACTION) as? Float ?: return
+        val state = barState?.get()?.call("getState") as? Int ?: SHADE
+        if (state != SHADE) {
+            if (value != 1f) snapToRest()
+            return
+        }
+        val tracking = manager.field(TRACKING) == true
+        val settled = if (!tracking && fraction > 0f) 1f else fraction.coerceIn(0f, 1f)
+        if (abs(value - settled) <= RESYNC_EPSILON) return
+        target = settled
+        start()
+    }
+
     private fun probe(drawScope: Any, block: QsMotionBlock) {
+        resync()
         if (running || block.centerX.isNaN()) {
             val position = ComposeLiquidGlass.screenPosition(drawScope)
             val size = ComposeToolkit.drawSize(drawScope)
@@ -391,3 +423,7 @@ private const val SWEEP = 0.25f
 private const val SLIDE_DP = 28f
 private const val ANCHOR_Y = 0f
 private const val MAX_PROGRESS = 1.15f
+private const val STALL_MS = 500L
+private const val RESYNC_EPSILON = 0.01f
+private const val FRACTION = "fraction"
+private const val TRACKING = "tracking"
