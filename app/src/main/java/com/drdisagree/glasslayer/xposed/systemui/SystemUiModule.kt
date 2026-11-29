@@ -49,6 +49,7 @@ object SystemUiModule {
         CapturePacing::refresh,
         ShadeGlass::refresh,
         QsTileGlass::refresh,
+        AutoBrightnessGlass::refresh,
         MediaGlass::refresh,
         QsOpenMotion::refresh,
         UnlockRipple::refresh,

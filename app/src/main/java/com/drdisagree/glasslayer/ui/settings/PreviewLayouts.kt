@@ -57,8 +57,9 @@ internal object PreviewLayouts {
     )
 
     private fun brightness(): List<PreviewPiece> = listOf(
-        piece(10, 58, 280, 56, pill(), tint = 0),
-        piece(10, 58, 172, 56, pill(), tint = 1, base = 0, accent = true)
+        piece(10, 58, 212, 56, pill(), tint = 0),
+        piece(10, 58, 130, 56, pill(), tint = 1, base = 0, accent = true),
+        piece(234, 58, 56, 56, pill(), tint = 0)
     )
 
     private fun notifications(): List<PreviewPiece> = listOf(

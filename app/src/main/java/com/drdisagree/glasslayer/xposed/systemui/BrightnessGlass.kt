@@ -62,7 +62,7 @@ object BrightnessGlass {
     }
 
     fun install(): Int {
-        var hooks = 0
+        var hooks = AutoBrightnessGlass.install()
         val sliderDefaults = HookEnv.findClass(SLIDER_DEFAULTS)
 
         hooks += sliderDefaults.hookMatching(Regex("Track.*")) { chain ->
