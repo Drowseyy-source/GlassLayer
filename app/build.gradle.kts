@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "com.drdisagree.glasslayer"
-        minSdk = 36
+        minSdk = 35
         targetSdk = 37
         versionCode = 8
         versionName = "1.4.0"
